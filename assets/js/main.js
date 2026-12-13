@@ -194,11 +194,11 @@ async function initMotion() {
     stage.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
   }, { passive: true });
 
-  // load-in: dead-on flat logo, then ease into a slight orbit and lift the wing plate out
+  // load-in: dead-on flat logo, then ease into a slight orbit and lift the beak a little out
   const steps = $('.steps');
   gsap.timeline({ delay: 0.7 })
     .to(S, { intro: 1, duration: 2.8, ease: 'expo.inOut' })
-    .to(S, { wing: 1, duration: 1.6, ease: 'power3.out' }, 1.8)
+    .to(S, { lift: 1, duration: 1.6, ease: 'power3.out' }, 1.8)
     .add(() => steps.classList.add('show'), 2.4);
 
   // pinned scroll story: Sketch, Structure, Design, Launch
@@ -256,7 +256,7 @@ async function initMotion() {
   // optional deep link for checks: ?p=0.55 jumps into the story
   const p = parseFloat(new URLSearchParams(location.search).get('p'));
   if (!isNaN(p)) {
-    S.intro = 1; S.wing = 1; steps.classList.add('show');
+    S.intro = 1; S.lift = 1; steps.classList.add('show');
     const st = tl.scrollTrigger;
     setTimeout(() => scrollTo(0, st.start + (st.end - st.start) * Math.min(1, Math.max(0, p))), 300);
   }

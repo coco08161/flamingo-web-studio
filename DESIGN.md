@@ -1,11 +1,12 @@
 # DESIGN.md: Flamingo Web Studio, Concept 1 "The Kinetic Monogram"
 
 One home page for Flamingo Web Studio, a one-person Miami studio that builds custom sites for small local businesses.
-The logo's flamingo F is a real 3D object: a white clay sculpture floating in a magenta photo studio.
+The logo's swoosh F (a flamingo neck and beak that together make an F) is a real 3D object: a white clay sculpture floating in a magenta photo studio.
 From straight on it is the flat logo. Move or scroll, and it turns out to be solid, then it comes apart and becomes a website.
 
 Files: `index.html`, `assets/css/main.css`, `assets/js/main.js` (page + GSAP story), `assets/js/scene.js` (three.js stage),
 `assets/models/flamingo.glb` (Blender), `assets/img/` (still render, client screenshots, logo SVGs), `blender/` (build script, .blend, preview).
+The logo itself is drawn in code by `logo/src/build-logo-v2.mjs` (circle arcs and lines, lettering as outlines, no font files).
 
 ## 1. Visual Theme & Atmosphere
 - A gallery, not a nightclub. White walls, one vivid magenta studio, matte white clay, crisp daylight shadows.
@@ -19,6 +20,7 @@ Files: `index.html`, `assets/css/main.css`, `assets/js/main.js` (page + GSAP sto
 | `--magenta` | `#D1126A` | Studio backdrop color, header bar after the hero, prices band, small links. White text on it passes AA (5.2:1). |
 | 3D cove base | `#B80A5C` | Lit in WebGL it reads as the same vivid magenta. |
 | `--pink` | `#FC2F64` | Brand pink. Large type, marks and card accents only (3.7:1 on white, too low for small text). |
+| Facet pink | `#FF5A86` | The light band on the logo swoosh; also on the swatch card. Not used for text. |
 | `--wing` | `#FBC1D5` | Glowing card gradients. |
 | `--blush` | `#FAD3E0` | Picks in the quote sentence (on magenta), card gradients. |
 | `--ink` | `#161616` | Text, primary buttons, footer. |
@@ -41,7 +43,7 @@ Files: `index.html`, `assets/css/main.css`, `assets/js/main.js` (page + GSAP sto
 - **Ledger** (services): rows with a bold name on the left and one plain sentence on the right, ruled lines between.
 - **Quote sentence**: from `mockups/c-quote.html`. Selects sit inside a sentence and resize to the chosen word; blush underline on magenta. Clearly tagged "Sample prices".
 - **Contact form**: boxed fields, magenta focus ring, honeypot field, FormSubmit TODO (not wired).
-- **3D pieces**: wireframe components (white line drawings of nav, hero, text, button, card, column), glowing cards (shader: rounded rect, soft gradient and value noise in blush, wing and pink, with a light halo), browser windows with the client screenshots, and drafting-grid planes.
+- **3D pieces**: wireframe components (white line drawings of nav, hero, text, button, image, column), glowing cards (shader: rounded rect, soft gradient and value noise in blush, wing and pink, with a light halo; a swatch card with the logo colors, type, gradient, button, grid and photo cards), browser windows with the client screenshots, and drafting-grid planes.
 
 ## 5. Layout Principles
 - 12 column grid, max width 1240px, side padding `clamp(20px, 4vw, 56px)`.
@@ -71,14 +73,17 @@ Files: `index.html`, `assets/css/main.css`, `assets/js/main.js` (page + GSAP sto
 ## 9. Agent Prompt Guide
 - The 3D model comes from `blender/build_flamingo.py` (Blender 5.3, headless):
   `blender.exe -b --factory-startup --python-exit-code 1 --python blender/build_flamingo.py`.
-  It imports `logo/flamingo-icon-white.svg`, splices the pale beak into the body outline, extrudes 22% of the height, bevels 0.012,
-  splits with EXACT booleans into `head`, `beak_tip`, `neck`, `body`, `wing_plate`, `f_arm`, `leg_stem` (about 14k triangles),
-  hardens normals, exports `assets/models/flamingo.glb` (2 units tall, centered, facing +Z) and renders `blender/flamingo-preview.png` plus `flamingo-preview-tall.png`. Make the web stills with `site/src/to-jpg.ps1` (1920 and 1080 wide, quality 80).
-  Set `FWS_NO_RENDER=1` to skip the Cycles render.
+  It reads the `swoosh`, `f-body` and `beak` paths from `logo/flamingo-icon-white.svg`, extrudes each to 22% of the mark height, bevels 0.012,
+  and splits them with EXACT booleans into 6 parts: `neck` and `head` (the swoosh), `beak`, `mid_bar`, `bend` and `stem` (the F body), about 8k triangles.
+  Parts meet exactly at the cuts (an overlap gave dark seam lines in Cycles). It hardens normals, exports
+  `assets/models/flamingo.glb` (2 units tall, centered, facing +Z) and renders `blender/flamingo-preview.png` plus `flamingo-preview-tall.png`
+  with the beak lifted a little out (`LIFT_OFF` / `LIFT_ROT`, the same pose as `LIFT` in scene.js). Make the web stills with `site/src/to-jpg.ps1` (1920 and 1080 wide, quality 82).
+  Set `FWS_NO_RENDER=1` to skip the Cycles render, or `FWS_STILLS=wide` / `tall` to render just one still. The tall still uses a 70mm lens (wide: 85mm) so phones don't crop the beak.
 - The story is a single GSAP timeline in `main.js` that tweens the plain object `S` from `scene.js`
-  (`intro`, `wing`, `hero`, `yaw`, `pitch`, `frame`, `explode`, `morph`, `card`, `drift`, `launch`, `frames`, `grids`). Change timing there, not in the render loop.
+  (`intro`, `lift`, `hero`, `yaw`, `pitch`, `frame`, `explode`, `morph`, `card`, `drift`, `launch`, `frames`, `grids`). Change timing there, not in the render loop.
 - Part offsets, rotations, UI piece types and board positions are in the `PARTS` table at the top of `scene.js`.
-- Screenshots: `?shot` drives GSAP and the render from a timer because headless Edge freezes requestAnimationFrame. `?p=0.5` jumps into the story. In headless Edge take mid-story shots through `site/src/frame.html` (it scrolls an iframe); a direct `?p` capture comes out offset.
+- Screenshots: `?shot` drives GSAP and the render from a timer because headless Edge freezes requestAnimationFrame. `?p=0.5` jumps into the story. In headless Edge take mid-story shots through `site/src/frame.html` (it scrolls an iframe); a direct `?p` capture comes out offset or blank, and the frame scroll is sometimes missed (retake).
+  In SwiftShader shots a faint hairline can show where two parts meet. It is a software-renderer MSAA quirk (it goes away with antialias off) and real GPUs don't draw it.
 - When the real prices, contact inbox and domain exist: replace the sample `data-price` values, wire the form to FormSubmit, and update the browser-frame addresses in `main.js`.
 
 ## Wording rule

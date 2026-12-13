@@ -1,5 +1,5 @@
 // Flamingo Web Studio, Concept 1 "The Kinetic Monogram": the 3D stage.
-// A white clay flamingo F (Blender GLB, 7 named parts) floats in a magenta infinity cove.
+// A white clay swoosh F, the studio logo (Blender GLB, 6 named parts), floats in a magenta infinity cove.
 // Everything the story animates lives in the plain object `S`; main.js tweens it with GSAP.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -21,17 +21,16 @@ const FLOOR = -1.42;
 // How each part leaves the sculpture, and which UI piece it turns into.
 // off = offset from home (world units, the bird is 2 tall), rot = degrees, board = Design-phase spot.
 const PARTS = {
-  head:       { off: [1.02, 0.22, 0.2],    rot: [10, -25, 8],   wire: 'image',  card: 'type',     size: [1.0, 0.72],  board: [1.35, 0.75, 0.1],   phone: [0.42, 1.5, 0.1] },
-  beak_tip:   { off: [0.86, -0.92, 0.5],   rot: [15, -40, -20], wire: 'button', card: 'button',   size: [0.66, 0.24], board: [1.2, -0.5, 0.3],    phone: [0.55, -0.86, 0.3] },
-  neck:       { off: [-0.44, 0.76, 0.3],   rot: [-15, 20, 6],   wire: 'text',   card: 'swatch',   size: [0.9, 0.6],   board: [-1.3, 0.85, 0.1],   phone: [-0.5, 1.55, 0.1] },
-  body:       { off: [0.35, 0.14, -0.3],   rot: [4, 16, -4],    wire: 'hero',   card: 'gradient', size: [1.5, 1.0],   board: [0.0, 0.1, -0.2],    phone: [0.0, 0.5, -0.2] },
-  wing_plate: { off: [-1.08, 0.7, -0.1],   rot: [-20, 30, 14],  wire: 'card',   card: 'motion',   size: [0.8, 0.95],  board: [-1.5, -0.2, 0.2],   phone: [-0.62, -0.35, 0.2] },
-  f_arm:      { off: [0.61, -0.62, 0.5],   rot: [6, -25, 12],   wire: 'nav',    card: 'grid',     size: [1.4, 0.24],  board: [0.0, -0.75, 0.2],   phone: [-0.05, -1.22, 0.2] },
-  leg_stem:   { off: [-1.59, 0.62, 0.4],   rot: [20, 12, -16],  wire: 'column', card: 'photo',    size: [0.55, 1.0],  board: [1.95, -0.1, 0.0],   phone: [0.68, -0.2, 0.0] },
+  head:    { off: [0.55, 0.62, 0.15],   rot: [10, -20, 6],    wire: 'hero',   card: 'gradient', size: [1.5, 1.0],   board: [0.0, 0.1, -0.2],    phone: [0.0, 0.5, -0.2] },
+  beak:    { off: [0.85, 0.0, 0.55],    rot: [12, -35, -16],  wire: 'button', card: 'button',   size: [0.66, 0.24], board: [1.2, -0.5, 0.3],    phone: [0.55, -0.86, 0.3] },
+  neck:    { off: [-0.75, 0.55, 0.35],  rot: [-12, 22, 10],   wire: 'text',   card: 'swatch',   size: [0.9, 0.6],   board: [-1.3, 0.85, 0.1],   phone: [-0.5, 1.55, 0.1] },
+  bend:    { off: [-0.85, -0.15, -0.2], rot: [4, 18, -6],     wire: 'image',  card: 'type',     size: [1.0, 0.72],  board: [1.35, 0.75, 0.1],   phone: [0.42, 1.5, 0.1] },
+  mid_bar: { off: [0.75, -0.6, 0.45],   rot: [6, -22, 10],    wire: 'nav',    card: 'grid',     size: [1.4, 0.24],  board: [0.0, -0.75, 0.2],   phone: [-0.05, -1.22, 0.2] },
+  stem:    { off: [0.6, -0.22, 0.5],    rot: [18, 12, -14],   wire: 'column', card: 'photo',    size: [0.55, 1.0],  board: [-1.5, -0.2, 0.2],   phone: [-0.62, -0.35, 0.2] },
 };
-const ORDER = ['head', 'beak_tip', 'neck', 'body', 'wing_plate', 'f_arm', 'leg_stem'];
-// the wing plate lifts out of its hole during the intro (same pose as the Blender still)
-const WING_OUT = { off: [0.1, 0.08, 0.5], rot: [-8, 7, 6] };
+const ORDER = ['head', 'beak', 'neck', 'bend', 'mid_bar', 'stem'];
+// the beak lifts a little out of the logo during the intro (same pose as LIFT in the Blender still)
+const LIFT = { off: [0.12, 0.04, 0.18], rot: [4, -18, -6] };
 
 export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
   // ------------------------------------------------------------------ renderer
@@ -88,7 +87,7 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
   });
   const found = [];
   gltf.scene.traverse((o) => { if (o.isMesh && PARTS[o.name]) found.push(o); });
-  if (found.length !== ORDER.length) throw new Error('flamingo.glb: expected 7 parts, got ' + found.length);
+  if (found.length !== ORDER.length) throw new Error('flamingo.glb: expected ' + ORDER.length + ' parts, got ' + found.length);
   const parts = ORDER.map((name, i) => {
     const mesh = found.find((o) => o.name === name);
     mesh.material = clay;
@@ -153,7 +152,7 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
   // ------------------------------------------------------------------ state + layout
   const S = {
     intro: 0,       // 0 = dead-on flat logo, 1 = settled 3D orbit
-    wing: 0,        // wing plate lifted out of its hole
+    lift: 0,        // beak lifted a little out of the logo
     hero: 1,        // 1 = hero framing (sculpture beside the placard), 0 = story framing
     yaw: 22, pitch: 8, fov: 30, frame: 1,
     cursor: 1,
@@ -168,12 +167,13 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
     const narrow = aspect < 0.9;
     L.narrow = narrow;
     L.baseH = 2.9;
-    L.baseW = narrow ? 2.45 : 2.5;
+    L.baseW = 2.75;                     // the mark is 2.22 wide and 2 tall
     const fit = Math.max(L.baseH, L.baseW / aspect);
     // hero: sculpture above the placard on narrow screens; on wide ones it sits in the space
     // right of the placard (and left of the step list), shrinking if that space is tight
     L.heroScale = 1;
     if (narrow) {
+      L.heroScale = 1.1;                // a little side margin round the wide mark
       L.heroTx = 0;
       L.heroTy = -0.17 * fit;
     } else {
@@ -181,17 +181,19 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
       const left = pad + Math.min(440, w - 2 * pad) + 28;
       const right = w - pad - (w > 1020 ? 110 : 10);
       const avail = Math.max(220, right - left);
-      const ppu = Math.min(h / fit, avail / 1.95);     // px per world unit; the turned bird is ~1.95 wide on screen
+      // px per world unit. Turned toward the camera with its beak lifted, the 2.22-wide mark takes ~2.65 units
+      // on screen, and its middle sits ~0.12 right of centre (the near, right side looks bigger)
+      const ppu = Math.min(h / fit, avail / 2.65);
       L.heroScale = h / ppu / fit;
-      L.heroTx = -((left + avail / 2) - w / 2) / ppu;
+      L.heroTx = -((left + avail / 2) - w / 2) / ppu + 0.12;
       L.heroTy = 0.02;
     }
     L.storyTx = 0;
     L.storyTy = narrow ? -0.1 * fit : 0.05;
-    L.offX = narrow ? 0.4 : 1;          // the exploded layout is compressed sideways on phones
+    L.offX = narrow ? 0.3 : 1;          // the exploded layout is compressed sideways on phones
     L.offY = narrow ? 1.45 : 1;
-    L.sketchFrame = narrow ? 1.05 : 1.2;
-    L.structFrame = narrow ? 1.22 : Math.max(1.3, 4.9 / aspect / L.baseH);
+    L.sketchFrame = narrow ? 1.12 : 1.2;
+    L.structFrame = narrow ? 1.4 : Math.max(1.3, 4.9 / aspect / L.baseH);
     L.designFrame = narrow ? 1.12 : Math.max(1.3, 4.9 / aspect / L.baseH);
     const sideX = aspect < 1.4 ? 1.8 : 2.1;
     L.launchFrame = narrow ? 1.02 : Math.max(1.42, (2 * sideX + 2.0) / (aspect * L.baseH));
@@ -247,13 +249,11 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
       const c = p.cfg, i = p.i;
       let ox = c.off[0] * ex * L.offX, oy = c.off[1] * ex * L.offY, oz = c.off[2] * ex;
       let rx = c.rot[0] * ex, ry = c.rot[1] * ex, rz = c.rot[2] * ex;
-      let s = 1;
-      if (p.name === 'wing_plate') {
-        const w = S.wing;
-        const wo = out3(w);
-        ox += WING_OUT.off[0] * wo; oy += WING_OUT.off[1] * wo; oz += WING_OUT.off[2] * wo;
-        rx += WING_OUT.rot[0] * wo; ry += WING_OUT.rot[1] * wo; rz += WING_OUT.rot[2] * wo;
-        s = w <= 0.001 ? 0 : lerp(0.35, 1, out3(span(w, 0, 0.75)));
+      const s = 1;
+      if (p.name === 'beak') {
+        const lo = out3(S.lift);
+        ox += LIFT.off[0] * lo; oy += LIFT.off[1] * lo; oz += LIFT.off[2] * lo;
+        rx += LIFT.rot[0] * lo; ry += LIFT.rot[1] * lo; rz += LIFT.rot[2] * lo;
       }
       // gentle drift while apart
       ox += Math.sin(t * 0.55 + i * 1.7) * 0.025 * ex;
@@ -550,10 +550,10 @@ function cardLabel(type, aspect) {
       g.fillText('Book a visit →', W / 2, H / 2 + 22);
       break;
     case 'swatch': {
-      const sw = ['#FC2F64', '#FBC1D5', '#FAD3E0', '#161616'];
+      const sw = ['#FC2F64', '#FF5A86', '#FBC1D5', '#161616'];
       sw.forEach((col, i) => { g.fillStyle = col; g.beginPath(); g.arc(90 + i * 150, H * 0.42, 54, 0, Math.PI * 2); g.fill(); });
       g.fillStyle = ink; g.font = '600 26px Figtree, sans-serif';
-      ['FC2F64', 'FBC1D5', 'FAD3E0', '161616'].forEach((t, i) => { g.textAlign = 'center'; g.fillText('#' + t, 90 + i * 150, H * 0.42 + 100); });
+      ['FC2F64', 'FF5A86', 'FBC1D5', '161616'].forEach((t, i) => { g.textAlign = 'center'; g.fillText('#' + t, 90 + i * 150, H * 0.42 + 100); });
       break;
     }
     case 'motion': {
