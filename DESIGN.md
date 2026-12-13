@@ -88,3 +88,9 @@ The logo itself is drawn in code by `logo/src/build-logo-v2.mjs` (circle arcs an
 
 ## Wording rule
 Don't claim the sites are "hand-coded", "hand-written" or "built by hand" (the user asked to remove these, 2026-12-13). Say "custom".
+
+## About page (`about/index.html`, added 2026-12-13)
+- Magenta intro band with a big "Hi, I'm Ramon." and the tall clay still framed like a gallery piece with a wall label (same idea as the home placard).
+- Story section (facts list + two paragraphs), a "How I work" ledger on mist, a magenta call-to-action band, and the same footer.
+- No inline scripts: `assets/js/about.js` only runs the phone menu. The CSP is `script-src 'self'`.
+- First name only by default (the owner is a student). Linked from the main nav, the footer and sitemap.xml.
