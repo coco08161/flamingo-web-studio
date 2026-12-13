@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flamingo Web Studio | Custom Websites for Miami Small Businesses</title>
+<meta name="description" content="Flamingo Web Studio is a web design studio in Miami, FL, making custom websites for salons, restaurants, farms and local shops. Website packages from $100.">
+<meta name="theme-color" content="#D1126A">
+<link rel="icon" href="assets/img/flamingo-icon.svg" type="image/svg+xml">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://coco08161.github.io/flamingo-web-studio/">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-W4i7O76Fe4O1fe/9HnF3zqLWGysI0q6451r0MgqGSms=' 'sha256-JdScvVUA/cDmBCFIYLh+HW5jutDgoIZymbVEtFkzU6k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://formsubmit.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action https://formsubmit.co; upgrade-insecure-requests">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Flamingo Web Studio">
+<meta property="og:title" content="Flamingo Web Studio | Custom Websites for Miami Small Businesses">
+<meta property="og:description" content="Custom websites for Miami salons, restaurants, farms and local shops. Packages from $100.">
+<meta property="og:url" content="https://coco08161.github.io/flamingo-web-studio/">
+<meta property="og:image" content="https://coco08161.github.io/flamingo-web-studio/assets/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Flamingo Web Studio flamingo logo as a white 3D sculpture on a magenta background">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Flamingo Web Studio | Custom Websites for Miami Small Businesses">
+<meta name="twitter:description" content="Custom websites for Miami salons, restaurants, farms and local shops. Packages from $100.">
+<meta name="twitter:image" content="https://coco08161.github.io/flamingo-web-studio/assets/img/og-image.jpg">
+<link rel="icon" href="assets/img/favicon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "Flamingo Web Studio",
+  "description": "Web design studio in Miami, FL making custom websites for small local businesses.",
+  "url": "https://coco08161.github.io/flamingo-web-studio/",
+  "logo": "https://coco08161.github.io/flamingo-web-studio/assets/img/favicon-512.png",
+  "image": "https://coco08161.github.io/flamingo-web-studio/assets/img/og-image.jpg",
+  "email": "flamingowebstudio.co@gmail.com",
+  "priceRange": "$100 - $300",
+  "address": { "@type": "PostalAddress", "addressLocality": "Miami", "addressRegion": "FL", "addressCountry": "US" },
+  "areaServed": [{ "@type": "City", "name": "Miami" }, { "@type": "AdministrativeArea", "name": "Miami-Dade County" }],
+  "sameAs": ["https://instagram.com/flamingowebstudio.co"],
+  "knowsAbout": ["Web design", "Small business websites", "Website redesign"],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Website packages",
+    "itemListElement": [
+      { "@type": "Offer", "name": "Startup", "description": "3-page website", "price": "100", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Professional", "description": "5-page website", "price": "175", "priceCurrency": "USD" },
+      { "@type": "Offer", "name": "Business", "description": "7+ page website with an online store", "price": "300", "priceCurrency": "USD" }
+    ]
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<script>
+  // Decide the mode before first paint: "motion" gets the 3D story, everything else stays a still page.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var gl = false;
+    try {
+      var x = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+      gl = !!x;
+      if (x && x.getExtension('WEBGL_lose_context')) x.getExtension('WEBGL_lose_context').loseContext();
+    } catch (e) {}
+    var motion = !rm && gl && !q.has('still');
+    document.documentElement.className = motion ? 'js motion' : 'js static';
+    if (motion) {
+      var l = document.createElement('link');
+      l.rel = 'preload'; l.as = 'fetch'; l.href = 'assets/models/flamingo.glb'; l.crossOrigin = 'anonymous';
+      document.head.appendChild(l);
+    }
+  })();
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+<script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header" id="header">
+  <a class="brand" href="#top" aria-label="Flamingo Web Studio, back to top">
+    <img src="assets/img/flamingo-web-studio-logo-white.svg" alt="Flamingo Web Studio" width="145" height="60">
+  </a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#services">Services</a>
+    <a href="#prices">Prices</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="btn btn-white header-cta" href="#contact">Start a project</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+
+<main id="main">
+  <!-- ============ HERO + SCROLL STORY (pinned) ============ -->
+  <section class="stage" id="top" aria-labelledby="hero-title">
+    <div class="stage-view">
+      <canvas class="stage-canvas" aria-hidden="true"></canvas>
+      <picture>
+        <source media="(max-aspect-ratio: 9/10)" srcset="assets/img/flamingo-still-tall.jpg" width="1080" height="1620">
+        <img class="stage-still" src="assets/img/flamingo-still.jpg" width="1920" height="1200" loading="lazy"
+             alt="The Flamingo Web Studio flamingo F as a white clay sculpture floating in a magenta studio, its wing lifted out.">
+      </picture>
+
+      <div class="placard">
+        <h1 id="hero-title">Custom websites for Miami small businesses.</h1>
+        <p class="placard-text">Flamingo Web Studio is a one-person web design studio in Miami, making websites for salons, farms, markets and shops.</p>
+        <div class="placard-actions">
+          <a class="btn btn-ink" href="#work">See the work</a>
+          <a class="btn btn-line" href="#prices">See prices</a>
+        </div>
+        <p class="placard-label"><span>Flamingo F, 2026.</span> Matte clay, modeled in Blender.</p>
+      </div>
+
+      <p class="scroll-note" aria-hidden="true">Scroll to watch an idea become a website</p>
+
+      <ol class="steps" aria-hidden="true">
+        <li data-step="0">Sketch</li>
+        <li data-step="1">Structure</li>
+        <li data-step="2">Design</li>
+        <li data-step="3">Launch</li>
+      </ol>
+    </div>
+
+    <div class="chapters">
+      <h2 class="chapters-title">How a site gets made</h2>
+      <ol class="chapter-list">
+        <li class="chapter">
+          <h3>Sketch</h3>
+          <p>Every site starts as a rough shape. We talk about your business, and I sketch the idea.</p>
+        </li>
+        <li class="chapter">
+          <h3>Structure</h3>
+          <p>The idea gets a frame: pages, sections and a grid that holds up on any phone.</p>
+        </li>
+        <li class="chapter">
+          <h3>Design</h3>
+          <p>Type, color and motion picked for your business, not pulled from a template.</p>
+        </li>
+        <li class="chapter">
+          <h3>Launch</h3>
+          <p>Built, checked on phones and computers, then live with your name on it.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ WORK ============ -->
+  <section class="section work" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="work-title">Recent work</h2>
+        <p>Three sites for local businesses. Each one got its own look, taken from the brand.</p>
+      </div>
+
+      <div class="work-grid">
+        <article class="work-item work-lead">
+          <a class="browser" href="https://coco08161.github.io/beauty-studio-miami/" target="_blank" rel="noopener" aria-label="Visit Beauty Studio Miami (opens in a new tab)">
+            <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>beauty-studio-miami</span></span>
+            <img src="assets/img/work-beauty-studio-miami.jpg" width="1440" height="900" loading="lazy" alt="Beauty Studio Miami home page: a salon interior with the heading about private beauty suites.">
+          </a>
+          <div class="work-copy">
+            <h3>Beauty Studio Miami</h3>
+            <p>Salon suite rentals plus hair, nails, makeup and waxing on Bird Road. Video on every page, a services stack and a suite rental form.</p>
+            <a class="text-link" href="https://coco08161.github.io/beauty-studio-miami/" target="_blank" rel="noopener">Visit the site<span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </article>
+
+        <article class="work-item work-side">
+          <a class="browser" href="https://coco08161.github.io/mainstreet-acres-website/" target="_blank" rel="noopener" aria-label="Visit Mainstreet Acres (opens in a new tab)">
+            <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>mainstreet-acres</span></span>
+            <img src="assets/img/work-mainstreet-acres.jpg" width="1440" height="900" loading="lazy" alt="Mainstreet Acres home page: an Old Western town street under a blue sky.">
+          </a>
+          <div class="work-copy">
+            <h3>Mainstreet Acres</h3>
+            <p>An Old Western inspired town in the Redland. Event calendar, private party packages and an online waiver.</p>
+            <a class="text-link" href="https://coco08161.github.io/mainstreet-acres-website/" target="_blank" rel="noopener">Visit the site<span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </article>
+
+        <article class="work-item work-row">
+          <a class="browser" href="https://coco08161.github.io/mainstreet-acres-farmers-market/" target="_blank" rel="noopener" aria-label="Visit Mainstreet Acres Farmers Market (opens in a new tab)">
+            <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>farmers-market</span></span>
+            <img src="assets/img/work-mainstreet-market.jpg" width="1440" height="900" loading="lazy" alt="Mainstreet Acres Farmers Market home page: produce stands and the heading Bring your goods to Mainstreet Acres.">
+          </a>
+          <div class="work-copy">
+            <h3>Mainstreet Acres Farmers Market</h3>
+            <p>Vendor sign-ups for a weekend market in the Redland, with booth categories and an application form.</p>
+            <a class="text-link" href="https://coco08161.github.io/mainstreet-acres-farmers-market/" target="_blank" rel="noopener">Visit the site<span class="sr-only"> (opens in a new tab)</span></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES ============ -->
+  <section class="section services" id="services" aria-labelledby="services-title">
+    <div class="wrap services-wrap">
+      <div class="section-head">
+        <h2 id="services-title">What I do</h2>
+        <p>Every site gets a custom design, clean code and a layout built for phones first.</p>
+      </div>
+      <dl class="ledger">
+        <div class="ledger-row"><dt>New websites</dt><dd>A full site from a blank page, designed around your business.</dd></div>
+        <div class="ledger-row"><dt>Redesigns</dt><dd>Keep what works, fix what doesn't, and make it fast.</dd></div>
+        <div class="ledger-row"><dt>One-page sites</dt><dd>Everything on one page, for a new business or a single event.</dd></div>
+        <div class="ledger-row"><dt>Forms and booking</dt><dd>Contact, booking and sign-up forms that land in your inbox.</dd></div>
+        <div class="ledger-row"><dt>Going live</dt><dd>Help with your domain, hosting and launch day.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ PRICES (the user's real packages, 2026-12-13) ============ -->
+  <section class="section prices" id="prices" aria-labelledby="prices-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="prices-title">Prices</h2>
+        <p>Three packages. Build a sentence to see which one fits your business.</p>
+      </div>
+
+      <form class="quote" id="quote">
+        <p class="sentence">
+          I run a
+          <label class="sr-only" for="q-biz">Type of business</label>
+          <select class="pick" id="q-biz">
+            <option data-extra="booking" selected>beauty salon</option>
+            <option data-extra="booking">barbershop</option>
+            <option data-extra="menu">restaurant</option>
+            <option data-extra="menu">food truck</option>
+            <option data-extra="vendor">farmers market</option>
+            <option data-extra="calendar">farm venue</option>
+            <option data-extra="gallery">retail shop</option>
+            <option data-extra="booking">fitness studio</option>
+            <option data-extra="contact">cleaning service</option>
+            <option data-extra="contact">trades business</option>
+          </select>
+          in
+          <label class="sr-only" for="q-where">Where</label>
+          <select class="pick" id="q-where">
+            <option selected>Miami</option>
+            <option>Coral Gables</option>
+            <option>Hialeah</option>
+            <option>Doral</option>
+            <option>Kendall</option>
+            <option>Homestead</option>
+            <option>the Redland</option>
+            <option>Miami Beach</option>
+            <option>the Keys</option>
+          </select>
+          and I need
+          <label class="sr-only" for="q-need">Package</label>
+          <select class="pick" id="q-need">
+            <option data-price="100" data-short="Startup" data-pages="3 pages">a 3-page site</option>
+            <option data-price="175" data-short="Professional" data-pages="5 pages" selected>a 5-page site</option>
+            <option data-price="300" data-short="Business" data-pages="7+ pages">a 7+ page site</option>
+          </select>
+          with
+          <label class="sr-only" for="q-extra">Feature</label>
+          <select class="pick" id="q-extra">
+            <option value="booking" data-short="online booking" selected>online booking</option>
+            <option value="menu" data-short="a menu layout" data-incl="1">a menu</option>
+            <option value="calendar" data-short="an event calendar">an event calendar</option>
+            <option value="vendor" data-short="a vendor sign-up">a vendor sign-up</option>
+            <option value="gallery" data-short="a photo gallery">a photo gallery</option>
+            <option value="ordering" data-short="an online store" data-store="1">online ordering</option>
+            <option value="contact" data-short="a contact form" data-incl="1">a contact form</option>
+            <option value="none" data-short="">nothing extra</option>
+          </select>.
+        </p>
+        <p class="hint">Tap a pink word to change it.</p>
+
+        <div class="estimate-row">
+          <div class="estimate">
+            <p class="est-line" aria-live="polite">Your package <strong id="est">$175</strong></p>
+            <p class="est-break" id="breakdown">Professional, 5 pages</p>
+          </div>
+          <a class="btn btn-magenta" href="#contact" id="quote-send">Ask about this <span aria-hidden="true">&rarr;</span></a>
+        </div>
+      </form>
+
+      <div class="packages" role="list" aria-label="Packages">
+        <div class="pkg" role="listitem">
+          <h3>Startup</h3>
+          <p class="pkg-pages">3-page website</p>
+          <p class="pkg-note">For businesses that want a good site without overspending.</p>
+          <p class="pkg-price">$100</p>
+        </div>
+        <div class="pkg" role="listitem">
+          <h3>Professional</h3>
+          <p class="pkg-pages">5-page website, more stock photos</p>
+          <p class="pkg-note">For established pros who want to stand out.</p>
+          <p class="pkg-price">$175</p>
+        </div>
+        <div class="pkg" role="listitem">
+          <h3>Business</h3>
+          <p class="pkg-pages">7+ page website</p>
+          <p class="pkg-note">Online store and automation tools to help you grow.</p>
+          <p class="pkg-price">$300</p>
+        </div>
+      </div>
+      <p class="pkg-all"><strong>Every package includes</strong> a custom design, 100% ownership of your site, full setup to get it online, a contact form, a menu layout, stock photos and reliable service.</p>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap contact-wrap">
+      <div class="contact-side">
+        <h2 id="contact-title">Start a project</h2>
+        <p>Tell me about your business and what you need.</p>
+        <ul class="contact-list">
+          <li><span>Instagram</span><a href="https://instagram.com/flamingowebstudio.co" target="_blank" rel="noopener">@flamingowebstudio.co</a></li>
+          <li><span>Based in</span>Miami, FL</li>
+        </ul>
+      </div>
+
+      <form class="contact-form" id="contact-form" action="https://formsubmit.co/flamingowebstudio.co@gmail.com" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="New project request from the Flamingo Web Studio site">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="Quote" id="c-quote" value="">
+        <div class="field">
+          <label for="c-name">Your name</label>
+          <input id="c-name" name="Name" type="text" autocomplete="name" maxlength="80" required>
+        </div>
+        <div class="field">
+          <label for="c-biz">Business</label>
+          <input id="c-biz" name="Business" type="text" autocomplete="organization" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="c-email">Email</label>
+          <input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+        </div>
+        <div class="field field-wide">
+          <label for="c-msg">What do you need?</label>
+          <textarea id="c-msg" name="Message" rows="4" maxlength="2000"></textarea>
+        </div>
+        <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="form-foot">
+          <button class="btn btn-ink" type="submit">Send message</button>
+          <p class="form-note" id="form-note" role="status"></p>
+        </div>
+        <p class="form-privacy">Your details are only used to reply to your message.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-wrap">
+    <img class="footer-logo" src="assets/img/flamingo-web-studio-logo-white.svg" alt="Flamingo Web Studio" width="194" height="80" loading="lazy">
+    <p>Custom websites for small businesses. Miami, FL.</p>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#prices">Prices</a>
+      <a href="#contact">Contact</a>
+      <a href="https://instagram.com/flamingowebstudio.co" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+    <p class="footer-small">&copy; 2026 Flamingo Web Studio</p>
+  </div>
+</footer>
+</body>
+</html>

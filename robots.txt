@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://coco08161.github.io/flamingo-web-studio/sitemap.xml
