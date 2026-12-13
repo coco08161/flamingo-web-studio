@@ -32,19 +32,20 @@ const ORDER = ['head', 'beak', 'neck', 'bend', 'mid_bar', 'stem'];
 // the beak lifts a little out of the logo during the intro (same pose as LIFT in the Blender still)
 const LIFT = { off: [0.12, 0.04, 0.18], rot: [4, -18, -6] };
 
-export async function createStage({ canvas, modelUrl, shots, onFirstFrame, onSlow, allowSoftware = false }) {
+export async function createStage({ canvas, modelUrl, shots, onFirstFrame, onSlow }) {
   // ------------------------------------------------------------------ renderer
   // Quality tier: phones and small or older machines start lighter. The governor further down then
   // lowers the resolution if frames still run slow, and calls onSlow (still page) if nothing helps.
   const coarse = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
   const dpr = window.devicePixelRatio || 1;
-  const low = coarse || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  // soft = no graphics card in use (software rendering, flagged by the check in <head>): fewer pixels, no MSAA
+  const soft = document.documentElement.dataset.gpu === 'soft';
+  const low = soft || coarse || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
   const renderer = new THREE.WebGLRenderer({
-    canvas, antialias: !(coarse && dpr >= 2), powerPreference: 'high-performance',
-    failIfMajorPerformanceCaveat: !allowSoftware,   // software rendering (no GPU) throws here, main.js shows the still page
+    canvas, antialias: !soft && !(coarse && dpr >= 2), powerPreference: 'high-performance',
   });
-  const PR_MAX = Math.min(dpr, low ? 1.25 : 1.5);
-  const PR_MIN = Math.min(PR_MAX, 0.6);
+  const PR_MAX = soft ? Math.min(dpr, 0.75) : Math.min(dpr, low ? 1.25 : 1.5);
+  const PR_MIN = Math.min(PR_MAX, soft ? 0.5 : 0.6);
   let pr = PR_MAX;
   renderer.setPixelRatio(pr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -394,7 +395,7 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame, onSlo
     S, L, start, stop,
     setPointer(x, y) { P.tx = x; P.ty = y; },
     renderOnce() { draw(0, performance.now() / 1000); },
-    info: () => ({ pr: +pr.toFixed(2), max: PR_MAX, low, ...stats }),
+    info: () => ({ pr: +pr.toFixed(2), max: PR_MAX, low, soft, ...stats }),
     destroy() { stop(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); },
   };
 }

@@ -10,7 +10,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://flamingowebstudio.com/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-7VseVubeqiWTje8STVfbkxZI7EsgiY7pBk5+KvJgyXA=' 'sha256-JdScvVUA/cDmBCFIYLh+HW5jutDgoIZymbVEtFkzU6k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://formsubmit.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action https://formsubmit.co; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-5KEXkZHCtg/yc2NfSoE83PEJeOc4u8zXmKQvr00sGZY=' 'sha256-JdScvVUA/cDmBCFIYLh+HW5jutDgoIZymbVEtFkzU6k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://formsubmit.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action https://formsubmit.co; upgrade-insecure-requests">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Flamingo Web Studio">
 <meta property="og:title" content="Flamingo Web Studio | Custom Websites for Miami Small Businesses">
@@ -64,22 +64,24 @@
   (function () {
     var q = new URLSearchParams(location.search);
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // a real GPU only: software rendering (no graphics card in use) would run the 3D at a few fps
-    var gl = false;
+    // WebGL check. "soft" = no graphics card in use (software rendering): the 3D still runs, in a lighter mode
+    var gl = false, soft = false;
     try {
-      var soft = q.has('shot') || q.has('force3d');   // checks only: allow software rendering
-      var o = soft ? {} : { failIfMajorPerformanceCaveat: true };
-      var x = document.createElement('canvas').getContext('webgl2', o) || document.createElement('canvas').getContext('webgl', o);
+      var mk = function (o) { var c = document.createElement('canvas'); return c.getContext('webgl2', o) || c.getContext('webgl', o); };
+      var x = mk({ failIfMajorPerformanceCaveat: true });
+      if (!x) { x = mk({}); soft = !!x; }
       if (x) {
+        gl = true;
         var d = x.getExtension('WEBGL_debug_renderer_info');
         var r = d ? String(x.getParameter(d.UNMASKED_RENDERER_WEBGL)) : '';
-        gl = soft || !/swiftshader|basic render|llvmpipe|softpipe|software/i.test(r);
+        if (/swiftshader|basic render|llvmpipe|softpipe|software/i.test(r)) soft = true;
         if (x.getExtension('WEBGL_lose_context')) x.getExtension('WEBGL_lose_context').loseContext();
       }
     } catch (e) {}
     var save = navigator.connection && navigator.connection.saveData;
     var motion = !rm && gl && !save && !q.has('still');
     document.documentElement.className = motion ? 'js motion' : 'js static';
+    if (soft) document.documentElement.setAttribute('data-gpu', 'soft');
     if (motion) {
       var l = document.createElement('link');
       l.rel = 'preload'; l.as = 'fetch'; l.href = 'assets/models/flamingo.glb'; l.crossOrigin = 'anonymous';
@@ -97,7 +99,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-<script type="module" src="assets/js/main.js?v=2026121306"></script>
+<script type="module" src="assets/js/main.js?v=2026121307"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -183,7 +185,7 @@
         <article class="work-item work-lead">
           <a class="browser" href="https://coco08161.github.io/beauty-studio-miami/" target="_blank" rel="noopener" aria-label="Visit Beauty Studio Miami (opens in a new tab)">
             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>beauty-studio-miami</span></span>
-            <img src="assets/img/work-beauty-studio-miami.jpg" width="1440" height="900" loading="lazy" alt="Beauty Studio Miami home page: a salon interior with the heading about private beauty suites.">
+            <img src="assets/img/work-beauty-studio-miami.jpg?v=2" width="1440" height="900" loading="lazy" alt="Beauty Studio Miami home page: a salon interior with the heading about private beauty suites.">
           </a>
           <div class="work-copy">
             <h3>Beauty Studio Miami</h3>
@@ -195,7 +197,7 @@
         <article class="work-item work-side">
           <a class="browser" href="https://coco08161.github.io/mainstreet-acres-website/" target="_blank" rel="noopener" aria-label="Visit Mainstreet Acres (opens in a new tab)">
             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>mainstreet-acres</span></span>
-            <img src="assets/img/work-mainstreet-acres.jpg" width="1440" height="900" loading="lazy" alt="Mainstreet Acres home page: an Old Western town street under a blue sky.">
+            <img src="assets/img/work-mainstreet-acres.jpg?v=2" width="1440" height="900" loading="lazy" alt="Mainstreet Acres home page: an Old Western town street under a blue sky.">
           </a>
           <div class="work-copy">
             <h3>Mainstreet Acres</h3>
@@ -207,7 +209,7 @@
         <article class="work-item work-row">
           <a class="browser" href="https://coco08161.github.io/mainstreet-acres-farmers-market/" target="_blank" rel="noopener" aria-label="Visit Mainstreet Acres Farmers Market (opens in a new tab)">
             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>farmers-market</span></span>
-            <img src="assets/img/work-mainstreet-market.jpg" width="1440" height="900" loading="lazy" alt="Mainstreet Acres Farmers Market home page: produce stands and the heading Bring your goods to Mainstreet Acres.">
+            <img src="assets/img/work-mainstreet-market.jpg?v=2" width="1440" height="900" loading="lazy" alt="Mainstreet Acres Farmers Market home page: produce stands and the heading Bring your goods to Mainstreet Acres.">
           </a>
           <div class="work-copy">
             <h3>Mainstreet Acres Farmers Market</h3>

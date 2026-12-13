@@ -5,9 +5,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 const SHOTS = [
-  { src: 'assets/img/work-beauty-studio-miami.jpg', url: 'coco08161.github.io/beauty-studio-miami' },
-  { src: 'assets/img/work-mainstreet-acres.jpg', url: 'coco08161.github.io/mainstreet-acres-website' },
-  { src: 'assets/img/work-mainstreet-market.jpg', url: 'coco08161.github.io/mainstreet-acres-farmers-market' },
+  { src: 'assets/img/work-beauty-studio-miami.jpg?v=2', url: 'coco08161.github.io/beauty-studio-miami' },
+  { src: 'assets/img/work-mainstreet-acres.jpg?v=2', url: 'coco08161.github.io/mainstreet-acres-website' },
+  { src: 'assets/img/work-mainstreet-market.jpg?v=2', url: 'coco08161.github.io/mainstreet-acres-farmers-market' },
 ];
 
 /* ------------------------------------------------------------ header: solid bar after the stage, phone menu */
@@ -177,14 +177,13 @@ async function initMotion() {
     ScrollTrigger.refresh();
   }
   try {
-    const { createStage } = await import('./scene.js?v=2026121306');
+    const { createStage } = await import('./scene.js?v=2026121307');
     stage = await createStage({
       canvas,
       modelUrl: 'assets/models/flamingo.glb',
       shots: SHOTS,
       onFirstFrame: () => stageEl.classList.add('ready'),
       onSlow: (why) => fallback(why),
-      allowSoftware: params.has('shot') || params.has('force3d'),   // checks only: software rendering on purpose
     });
   } catch (err) {
     return goStatic(err && err.message ? err.message : err);
@@ -283,7 +282,7 @@ async function initMotion() {
   }
   });
 
-  // checks: ?slow forces the still-page fallback, ?perf logs the quality governor every 2 s
+  // checks: ?slow forces the still-page fallback, ?perf logs the quality governor every 2 s, ?still skips the 3D
   if (params.has('slow')) setTimeout(() => fallback('forced by ?slow'), 2500);
   if (params.has('perf')) setInterval(() => console.info('[monogram]', JSON.stringify(stage.info())), 2000);
 }
