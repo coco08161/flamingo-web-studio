@@ -94,3 +94,4 @@ Don't claim the sites are "hand-coded", "hand-written" or "built by hand" (the u
 - Story section (facts list + two paragraphs), a "How I work" ledger on mist, a magenta call-to-action band, and the same footer.
 - No inline scripts: `assets/js/about.js` only runs the phone menu. The CSP is `script-src 'self'`.
 - First name only by default (the owner is a student). Linked from the main nav, the footer and sitemap.xml.
+- **Cache busting:** GitHub Pages caches files for 10 minutes. When main.css or about.js changes, bump the `?v=` number on their links in index.html and about/index.html.
