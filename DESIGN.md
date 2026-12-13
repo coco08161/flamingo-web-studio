@@ -95,3 +95,12 @@ Don't claim the sites are "hand-coded", "hand-written" or "built by hand" (the u
 - No inline scripts: `assets/js/about.js` only runs the phone menu. The CSP is `script-src 'self'`.
 - First name only by default (the owner is a student). Linked from the main nav, the footer and sitemap.xml.
 - **Cache busting:** GitHub Pages caches files for 10 minutes. When main.css or about.js changes, bump the `?v=` number on their links in index.html and about/index.html.
+
+## Performance (2026-12-13)
+- **No GPU, no 3D:** the head script asks for WebGL with `failIfMajorPerformanceCaveat` and checks the renderer name (SwiftShader, Microsoft Basic Render Driver, llvmpipe). Software rendering, Save-Data or reduced motion all get the still page. The three.js renderer uses the same flag.
+- **Quality tier:** phones and machines with ≤4 cores or ≤4 GB start "low": pixel ratio 1.25, standard clay material, 1024 PCF shadows, no MSAA on phones with DPR ≥ 2. Others: pixel ratio 1.5, physical clay, 2048 soft shadows.
+- **Draw on demand:** the loop skips frames when nothing changed (state key, cursor settled, no drift). The shadow map is redrawn only when the sculpture moves.
+- **Governor:** it times real frames. If a frame takes more than 26 ms, the pixel ratio drops ×0.78, down to 0.6. Under 18 ms for 4 windows, it creeps back up. Still more than 45 ms at the floor: `onSlow` → `fallback()` undoes the GSAP context, frees the GL context and switches to the still page.
+- **Check switches:** `?perf` logs the governor, `?slow` forces the fallback, `?force3d` allows software rendering, `?still` gives the still page.
+- **Measured on the user's PC:** RTX 4060 Ti, about 275 fps, unchanged. Chrome in software mode: scrolling went from 5 fps to 51 fps with `?force3d`, and it gets the still page by default.
+- The header turns solid when `.stage-view` leaves the top, so it stays readable on the still page.

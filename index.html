@@ -10,7 +10,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://flamingowebstudio.com/">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-W4i7O76Fe4O1fe/9HnF3zqLWGysI0q6451r0MgqGSms=' 'sha256-JdScvVUA/cDmBCFIYLh+HW5jutDgoIZymbVEtFkzU6k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://formsubmit.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action https://formsubmit.co; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-7VseVubeqiWTje8STVfbkxZI7EsgiY7pBk5+KvJgyXA=' 'sha256-JdScvVUA/cDmBCFIYLh+HW5jutDgoIZymbVEtFkzU6k='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://formsubmit.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action https://formsubmit.co; upgrade-insecure-requests">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Flamingo Web Studio">
 <meta property="og:title" content="Flamingo Web Studio | Custom Websites for Miami Small Businesses">
@@ -64,13 +64,21 @@
   (function () {
     var q = new URLSearchParams(location.search);
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // a real GPU only: software rendering (no graphics card in use) would run the 3D at a few fps
     var gl = false;
     try {
-      var x = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
-      gl = !!x;
-      if (x && x.getExtension('WEBGL_lose_context')) x.getExtension('WEBGL_lose_context').loseContext();
+      var soft = q.has('shot') || q.has('force3d');   // checks only: allow software rendering
+      var o = soft ? {} : { failIfMajorPerformanceCaveat: true };
+      var x = document.createElement('canvas').getContext('webgl2', o) || document.createElement('canvas').getContext('webgl', o);
+      if (x) {
+        var d = x.getExtension('WEBGL_debug_renderer_info');
+        var r = d ? String(x.getParameter(d.UNMASKED_RENDERER_WEBGL)) : '';
+        gl = soft || !/swiftshader|basic render|llvmpipe|softpipe|software/i.test(r);
+        if (x.getExtension('WEBGL_lose_context')) x.getExtension('WEBGL_lose_context').loseContext();
+      }
     } catch (e) {}
-    var motion = !rm && gl && !q.has('still');
+    var save = navigator.connection && navigator.connection.saveData;
+    var motion = !rm && gl && !save && !q.has('still');
     document.documentElement.className = motion ? 'js motion' : 'js static';
     if (motion) {
       var l = document.createElement('link');
@@ -89,7 +97,7 @@
 </script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-<script type="module" src="assets/js/main.js"></script>
+<script type="module" src="assets/js/main.js?v=2026121306"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

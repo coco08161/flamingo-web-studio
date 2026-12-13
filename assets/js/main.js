@@ -12,8 +12,9 @@ const SHOTS = [
 
 /* ------------------------------------------------------------ header: solid bar after the stage, phone menu */
 const header = $('#header');
-const work = $('#work');
-function headerState() { header.classList.toggle('solid', work.getBoundingClientRect().top < 72); }
+// solid once the hero view has scrolled away (pinned story: after the pin; still page: before the white steps list)
+const heroView = $('.stage-view');
+function headerState() { header.classList.toggle('solid', heroView.getBoundingClientRect().bottom < 72); }
 addEventListener('scroll', headerState, { passive: true });
 headerState();
 
@@ -159,14 +160,31 @@ async function initMotion() {
   gsap.registerPlugin(ScrollTrigger);
 
   const stageEl = $('.stage'), view = $('.stage-view'), canvas = $('.stage-canvas');
-  let stage;
+  const params = new URLSearchParams(location.search);
+  let stage, ctx, io, dead = false;
+  // the device can't keep up even at the lowest quality: drop the 3D and show the still page
+  function fallback(reason) {
+    if (dead) return;
+    dead = true;
+    if (io) io.disconnect();
+    if (stage) stage.destroy();
+    if (ctx) ctx.revert();          // un-pins the story and clears every inline style GSAP set
+    // revert can leave hidden end-states behind on pieces that never played; wipe them
+    gsap.set('.chapter, .placard, .scroll-note, .section-head, .work-item, .ledger-row, .quote, .contact-side, .contact-form', { clearProps: 'all' });
+    $('.steps').classList.remove('show');
+    stageEl.classList.remove('ready');
+    goStatic(reason);
+    ScrollTrigger.refresh();
+  }
   try {
-    const { createStage } = await import('./scene.js');
+    const { createStage } = await import('./scene.js?v=2026121306');
     stage = await createStage({
       canvas,
       modelUrl: 'assets/models/flamingo.glb',
       shots: SHOTS,
       onFirstFrame: () => stageEl.classList.add('ready'),
+      onSlow: (why) => fallback(why),
+      allowSoftware: params.has('shot') || params.has('force3d'),   // checks only: software rendering on purpose
     });
   } catch (err) {
     return goStatic(err && err.message ? err.message : err);
@@ -175,7 +193,7 @@ async function initMotion() {
 
   // headless screenshots (?shot): requestAnimationFrame is frozen under --virtual-time-budget,
   // so drive GSAP and the WebGL render from a timer instead. Normal visits never take this path.
-  if (new URLSearchParams(location.search).has('shot')) {
+  if (params.has('shot')) {
     gsap.ticker.lagSmoothing(0);
     stageEl.classList.add('ready');
     setInterval(() => gsap.ticker.tick(), 16);
@@ -184,8 +202,9 @@ async function initMotion() {
 
   // run only while the stage is on screen and the tab is visible
   let onScreen = true;
-  const sync = () => (onScreen && !document.hidden ? stage.start() : stage.stop());
-  new IntersectionObserver((en) => { onScreen = en[0].isIntersecting; sync(); }, { rootMargin: '80px' }).observe(view);
+  const sync = () => (!dead && onScreen && !document.hidden ? stage.start() : stage.stop());
+  io = new IntersectionObserver((en) => { onScreen = en[0].isIntersecting; sync(); }, { rootMargin: '80px' });
+  io.observe(view);
   document.addEventListener('visibilitychange', sync);
   sync();
 
@@ -194,6 +213,8 @@ async function initMotion() {
     stage.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
   }, { passive: true });
 
+  // every tween and ScrollTrigger lives in one context, so fallback() can undo them in one go
+  ctx = gsap.context(() => {
   // load-in: dead-on flat logo, then ease into a slight orbit and lift the beak a little out
   const steps = $('.steps');
   gsap.timeline({ delay: 0.7 })
@@ -260,6 +281,11 @@ async function initMotion() {
     const st = tl.scrollTrigger;
     setTimeout(() => scrollTo(0, st.start + (st.end - st.start) * Math.min(1, Math.max(0, p))), 300);
   }
+  });
+
+  // checks: ?slow forces the still-page fallback, ?perf logs the quality governor every 2 s
+  if (params.has('slow')) setTimeout(() => fallback('forced by ?slow'), 2500);
+  if (params.has('perf')) setInterval(() => console.info('[monogram]', JSON.stringify(stage.info())), 2000);
 }
 
 if (root.classList.contains('motion')) initMotion();

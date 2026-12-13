@@ -32,16 +32,27 @@ const ORDER = ['head', 'beak', 'neck', 'bend', 'mid_bar', 'stem'];
 // the beak lifts a little out of the logo during the intro (same pose as LIFT in the Blender still)
 const LIFT = { off: [0.12, 0.04, 0.18], rot: [4, -18, -6] };
 
-export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
+export async function createStage({ canvas, modelUrl, shots, onFirstFrame, onSlow, allowSoftware = false }) {
   // ------------------------------------------------------------------ renderer
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // Quality tier: phones and small or older machines start lighter. The governor further down then
+  // lowers the resolution if frames still run slow, and calls onSlow (still page) if nothing helps.
   const coarse = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const dpr = window.devicePixelRatio || 1;
+  const low = coarse || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  const renderer = new THREE.WebGLRenderer({
+    canvas, antialias: !(coarse && dpr >= 2), powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: !allowSoftware,   // software rendering (no GPU) throws here, main.js shows the still page
+  });
+  const PR_MAX = Math.min(dpr, low ? 1.25 : 1.5);
+  const PR_MIN = Math.min(PR_MAX, 0.6);
+  let pr = PR_MAX;
+  renderer.setPixelRatio(pr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;   // redrawn only when the sculpture moves (see draw)
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(C.bg);
@@ -61,7 +72,7 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
   const key = new THREE.DirectionalLight(0xffffff, 3.1);
   key.position.set(-4.4, 5.2, 6.2);
   key.castShadow = true;
-  const sm = coarse ? 1024 : 2048;            // lighter shadows on phones
+  const sm = low ? 1024 : 2048;               // lighter shadows on phones and small machines
   key.shadow.mapSize.set(sm, sm);
   Object.assign(key.shadow.camera, { left: -5.5, right: 5.5, top: 5, bottom: -5, near: 1, far: 24 });
   key.shadow.bias = -0.0004;
@@ -81,7 +92,9 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
 
   // ------------------------------------------------------------------ the sculpture
   const gltf = await new GLTFLoader().loadAsync(modelUrl);
-  const clay = new THREE.MeshPhysicalMaterial({
+  const clay = low
+    ? new THREE.MeshStandardMaterial({ color: C.clay, roughness: 0.62, metalness: 0, envMapIntensity: 0.8 })
+    : new THREE.MeshPhysicalMaterial({
     color: C.clay, roughness: 0.62, metalness: 0,
     sheen: 0.35, sheenRoughness: 0.7, sheenColor: new THREE.Color(0xffffff), envMapIntensity: 0.8,
   });
@@ -206,7 +219,7 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
     camera.aspect = aspect;
   }
   layout();
-  const ro = new ResizeObserver(() => { layout(); if (!running) draw(0, performance.now() / 1000); });
+  const ro = new ResizeObserver(() => { layout(); lastKey = ''; if (!running) draw(0, performance.now() / 1000); });
   ro.observe(canvas);
 
   // ------------------------------------------------------------------ per frame
@@ -310,20 +323,66 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
       m.scale.setScalar(f.s * lerp(0.9, 1, kf));
     });
 
+    // the shadow map only needs redrawing when the sculpture itself moved
+    const sk = S.explode + '|' + S.lift + '|' + S.morph + '|' + S.intro + '|' + S.cursor + '|' + P.x.toFixed(4) + '|' + P.y.toFixed(4) + '|' + (ex > 0.001 ? t.toFixed(3) : 0);
+    if (sk !== shadowKey) { shadowKey = sk; renderer.shadowMap.needsUpdate = true; }
+
     renderer.render(scene, camera);
+    stats.rendered++;
   }
+  let shadowKey = '';
 
   // ------------------------------------------------------------------ loop control
-  let running = false, raf = 0, last = 0, firstDone = false;
+  let running = false, raf = 0, last = 0, firstDone = false, lastKey = '';
+  const stats = { rendered: 0, skipped: 0, slowest: 0 };
+  // everything the picture depends on, except time and the cursor (checked separately)
+  const stateKey = () => [S.intro, S.lift, S.hero, S.yaw, S.pitch, S.fov, S.frame, S.cursor, S.explode,
+    S.morph, S.card, S.drift, S.launch, S.frames, S.grids, camera.aspect, pr].join('|');
+
   function loop(now) {
     raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    // nothing would change on screen (resting hero, paused scroll): skip the frame, the GPU rests
+    const moving = Math.abs(P.tx - P.x) > 1e-4 || Math.abs(P.ty - P.y) > 1e-4;
+    const alive = S.explode > 0.001 && S.launch < 0.999;   // loose parts drift and cards shimmer over time
+    const key = stateKey();
+    if (firstDone && !moving && !alive && key === lastKey) { stats.skipped++; gFresh = true; return; }
+    lastKey = key;
     draw(dt, now / 1000);
+    govern(now);
     if (!firstDone) { firstDone = true; onFirstFrame && onFirstFrame(); }
   }
-  function start() { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(loop); }
+  function start() { if (running) return; running = true; gFresh = true; last = performance.now(); raf = requestAnimationFrame(loop); }
   function stop() { running = false; cancelAnimationFrame(raf); }
+
+  // ------------------------------------------------------------------ performance governor
+  // Times real frames while the scene is drawing. Slow: draw fewer pixels (the soft clay scene
+  // still looks fine slightly upscaled). Still slow at the lowest setting: hand over to onSlow.
+  let gT0 = 0, gN = 0, gFresh = true, warm = 0, good = 0, bad = 0, gaveUp = false;
+  function setPR(v) {
+    v = Math.max(PR_MIN, Math.min(PR_MAX, v));
+    if (Math.abs(v - pr) < 0.01) return;
+    pr = v;
+    renderer.setPixelRatio(pr);   // also resizes the drawing buffer
+  }
+  function govern(now) {
+    if (warm < 3) { warm++; gFresh = true; return; }        // first frames upload textures
+    if (gFresh) { gFresh = false; gT0 = now; gN = 0; return; }
+    gN++;
+    const span = now - gT0;
+    if (span < 900 || gN < 4) return;
+    const avg = span / gN;
+    gT0 = now; gN = 0;
+    stats.slowest = Math.max(stats.slowest, avg);
+    if (avg > 26) {                                         // under ~38 fps
+      good = 0;
+      if (pr > PR_MIN + 0.01) { setPR(pr * 0.78); bad = 0; }
+      else if (avg > 45 && ++bad >= 2 && !gaveUp) { gaveUp = true; onSlow && onSlow('frames too slow (' + Math.round(avg) + ' ms)'); }
+    } else if (avg < 18 && pr < PR_MAX - 0.01) {            // smooth again: creep back up, slowly
+      if (++good >= 4) { good = 0; setPR(pr * 1.12); }
+    } else good = 0;
+  }
 
   // compile shaders up front so the first scroll does not hitch
   const hidden = [];
@@ -335,6 +394,8 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame }) {
     S, L, start, stop,
     setPointer(x, y) { P.tx = x; P.ty = y; },
     renderOnce() { draw(0, performance.now() / 1000); },
+    info: () => ({ pr: +pr.toFixed(2), max: PR_MAX, low, ...stats }),
+    destroy() { stop(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); },
   };
 }
 
