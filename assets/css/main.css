@@ -381,17 +381,28 @@ p { text-wrap: pretty; }
 .about-hero :focus-visible, .about-cta :focus-visible { outline-color: #fff; }
 
 .about-hero { background: var(--magenta); color: #fff; padding: clamp(120px, 14vw, 170px) 0 clamp(64px, 8vw, 110px); }
-.about-hero-wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 48px clamp(40px, 6vw, 96px); align-items: end; }
+.about-hero-wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px clamp(40px, 6vw, 96px); align-items: end; }
 .about-kicker { margin: 0 0 18px; font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .9); }
 .about-hero h1 { margin: 0 0 24px; font: 800 clamp(52px, 8.4vw, 124px)/.94 var(--display); font-stretch: 118%; letter-spacing: -.02em; }
 .about-lede { margin: 0; max-width: 34ch; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.5; color: rgba(255, 255, 255, .95); }
 
-/* the mark hangs like a gallery piece with a wall label, same as the home page */
+/* recent client sites fanned out like prints on a wall, with a wall label */
 .about-art { margin: 0; position: relative; }
-.about-art img {
-  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%;
-  border-radius: 4px; box-shadow: 0 30px 60px -34px rgba(70, 0, 35, .7);
+.about-stack { position: relative; display: block; aspect-ratio: 1 / 1; text-decoration: none; }
+.about-stack .stack-card {
+  position: absolute; width: 80%;
+  transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg));
+  transition: transform .8s var(--expo), box-shadow .8s var(--expo);
+  box-shadow: 0 26px 50px -28px rgba(70, 0, 35, .75);
 }
+.about-stack .browser:hover { transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg)); }
+.about-stack img { display: block; width: 100%; height: auto; }
+.stack-back  { top: 2%;  right: 0; --r: 6deg; }
+.stack-mid   { top: 20%; left: 0;  --r: -5deg; }
+.stack-front { top: 38%; left: 10%; --r: 1.5deg; }
+.about-stack:hover .stack-back,  .about-stack:focus-visible .stack-back  { --x: 5%;  --y: -6%; --r: 9deg; }
+.about-stack:hover .stack-mid,   .about-stack:focus-visible .stack-mid   { --x: -6%; --y: -2%; --r: -8deg; }
+.about-stack:hover .stack-front, .about-stack:focus-visible .stack-front { --y: 3%; --r: 0deg; }
 .about-art figcaption {
   position: relative; margin: -26px 0 0 18px; width: fit-content; max-width: calc(100% - 18px);
   background: var(--paper); color: var(--muted); padding: 12px 16px; border-radius: 4px;
@@ -416,6 +427,6 @@ p { text-wrap: pretty; }
 
 @media (max-width: 860px) {
   .about-hero-wrap { grid-template-columns: 1fr; }
-  .about-art { width: min(100%, 380px); }
+  .about-art { width: min(100%, 480px); }
   .about-cols { grid-template-columns: 1fr; }
 }
