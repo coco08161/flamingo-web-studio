@@ -93,7 +93,7 @@ nav.addEventListener('click', (e) => {
 (() => {
   const form = $('#contact-form'), note = $('#form-note'), btn = form.querySelector('button[type="submit"]');
   const quote = $('#c-quote'), msg = $('#c-msg');
-  const FALLBACK = 'Message @flamingowebstudio.co on Instagram or email flamingowebstudio.co@gmail.com.';
+  const FALLBACK = 'Call 305-798-5990 or email flamingowebstudio.co@gmail.com.';
   let sending = false;
 
   // "Ask about this" in the price sentence: carry the sentence into the form.
