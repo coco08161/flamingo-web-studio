@@ -47,6 +47,9 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame, onSlo
   const PR_MAX = soft ? Math.min(dpr, 0.75) : Math.min(dpr, low ? 1.25 : 1.5);
   const PR_MIN = Math.min(PR_MAX, soft ? 0.5 : 0.6);
   let pr = PR_MAX;
+  // software rendering has no MSAA and draws below full size, so edges step. Once the picture stops
+  // changing, draw it once at a higher pixel ratio: the browser scales it down, which smooths the edges.
+  const REST_PR = soft ? Math.min(2, Math.max(1.5, dpr * 1.5)) : 0;
   renderer.setPixelRatio(pr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -335,7 +338,8 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame, onSlo
 
   // ------------------------------------------------------------------ loop control
   let running = false, raf = 0, last = 0, firstDone = false, lastKey = '';
-  const stats = { rendered: 0, skipped: 0, slowest: 0 };
+  const stats = { rendered: 0, skipped: 0, slowest: 0, sharp: 0 };
+  let rested = false, stillSince = 0;
   // everything the picture depends on, except time and the cursor (checked separately)
   const stateKey = () => [S.intro, S.lift, S.hero, S.yaw, S.pitch, S.fov, S.frame, S.cursor, S.explode,
     S.morph, S.card, S.drift, S.launch, S.frames, S.grids, camera.aspect, pr].join('|');
@@ -343,12 +347,24 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame, onSlo
   function loop(now) {
     raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000);
+    if (now - last > 600) gFresh = true;   // a pause (hidden tab, throttled window), not a slow frame
     last = now;
     // nothing would change on screen (resting hero, paused scroll): skip the frame, the GPU rests
     const moving = Math.abs(P.tx - P.x) > 1e-4 || Math.abs(P.ty - P.y) > 1e-4;
     const alive = S.explode > 0.001 && S.launch < 0.999;   // loose parts drift and cards shimmer over time
     const key = stateKey();
-    if (firstDone && !moving && !alive && key === lastKey) { stats.skipped++; gFresh = true; return; }
+    if (firstDone && !moving && !alive && key === lastKey) {
+      stats.skipped++; gFresh = true;
+      if (REST_PR && !rested && now - stillSince > 250) {   // at rest: one sharp frame
+        rested = true;
+        renderer.setPixelRatio(REST_PR);
+        draw(0, now / 1000);
+        stats.sharp++;
+      }
+      return;
+    }
+    if (rested) { rested = false; renderer.setPixelRatio(pr); }   // moving again: back to light frames
+    stillSince = now;
     lastKey = key;
     draw(dt, now / 1000);
     govern(now);
@@ -395,7 +411,7 @@ export async function createStage({ canvas, modelUrl, shots, onFirstFrame, onSlo
     S, L, start, stop,
     setPointer(x, y) { P.tx = x; P.ty = y; },
     renderOnce() { draw(0, performance.now() / 1000); },
-    info: () => ({ pr: +pr.toFixed(2), max: PR_MAX, low, soft, ...stats }),
+    info: () => ({ pr: +pr.toFixed(2), max: PR_MAX, rest: REST_PR, low, soft, ...stats }),
     destroy() { stop(); ro.disconnect(); renderer.dispose(); renderer.forceContextLoss(); },
   };
 }

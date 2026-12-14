@@ -177,7 +177,7 @@ async function initMotion() {
     ScrollTrigger.refresh();
   }
   try {
-    const { createStage } = await import('./scene.js?v=2026121307');
+    const { createStage } = await import('./scene.js?v=2026121309');
     stage = await createStage({
       canvas,
       modelUrl: 'assets/models/flamingo.glb',
